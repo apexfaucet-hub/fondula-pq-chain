@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX Receipt Verifier - check an x402 receipt without trusting the seller</title>
+<meta name="description" content="Paste an x402 receipt: we verify its signature against the issuer's published key, check the payment and any refund on chain, and say plainly what is only attested, never proven.">
+<style>
+:root{--bg:#0B0B0B;--ink:#F5F5F5;--dim:#9a9a9a;--line:#242424;--ok:#5CE65C;--bad:#FF5C5C;--warn:#FFC65C;--neon:#E6FF2E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:36px 18px 80px}
+h1{font-size:clamp(24px,4vw,36px);margin:0 0 8px}
+p.sub{color:var(--dim);margin:0 0 22px}
+textarea{width:100%;min-height:150px;background:#111;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:13px/1.5 ui-monospace,Menlo,monospace;resize:vertical}
+input[type=text]{width:100%;background:#111;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:13px ui-monospace,Menlo,monospace;margin-top:10px}
+label{display:block;margin:16px 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+button{margin-top:14px;padding:13px 22px;border-radius:12px;border:none;background:var(--neon);color:#111;font-weight:800;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+#out{margin-top:22px}
+.row{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:11px 0;align-items:flex-start}
+.row b{min-width:120px}
+.v{font-weight:700;font-family:ui-monospace,Menlo,monospace}
+.v.ok{color:var(--ok)}.v.bad{color:var(--bad)}.v.warn{color:var(--warn)}
+small{color:var(--dim)}
+.note{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:16px;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>APEX Receipt Verifier</h1>
+<p class="sub">Paste an x402 receipt (a compact JWS). We check the signature against the issuer's published key, read the payment and any refund on chain, and say plainly what is only attested. We never claim a service was delivered just because it was paid.</p>
+
+<label for="receipt">Receipt (JWS)</label>
+<textarea id="receipt" placeholder="eyJhbGciOiJFZERTQSIsImtpZCI6…"></textarea>
+<label for="claim">Buyer's claim (optional, JWS)</label>
+<input type="text" id="claim" placeholder="the buyer's signed statement, if there is one">
+<button id="go">Verify</button>
+<button id="demo" style="background:#1b1b1b;color:#E6FF2E;border:1px solid #2a2a2a;margin-left:8px">Try a real one</button>
+<div id="out"></div>
+
+<div class="note">
+<b>What can be proven.</b> The signature: yes. That a payment happened: from the chain. That a refund happened: from the chain, for the refund the receipt names.
+<b>What cannot.</b> That the answer was delivered, or useful. Only the seller can attest delivery, and only the buyer can dispute it - the verifier shows both and decides neither.
+<br><br>API: <code>GET https://apexfaucet.xyz/api/x402/receipt-verify?receipt=&lt;JWS&gt;&amp;claim=&lt;JWS&gt;</code> (free). Issue one with <code>lib/receipt-verifier.js</code>.
+</div>
+</main>
+<script>
+var $ = function (i) { return document.getElementById(i); };
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function row(k, v, cls, extra) { return '<div class="row"><b>' + esc(k) + '</b><span class="v ' + esc(cls || '') + '">' + esc(v) + '</span></div>' + (extra ? '<div class="row"><small>' + esc(extra) + '</small></div>' : ''); }
+// A real receipt (our own $0.10 pass sale on Base) so a stranger sees the product work before integrating.
+$('demo').onclick = function () { $('receipt').value = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpPU0UiLCJraWQiOiJhcGV4LWZsdXgtZWQyNTUxOS0xIiwiamt1IjoiaHR0cHM6Ly9hcGV4ZmF1Y2V0Lnh5ei8ud2VsbC1rbm93bi9qd2tzLmpzb24ifQ.eyJjYWxsIjp7Im1ldGhvZCI6IkdFVCIsInJlc291cmNlIjoiL2FwaS94NDAyL2FwaS1wYXNzLXN0YXJ0ZXIifSwiZGVsaXZlcnkiOnsiYXQiOiIyMDI2LTEyLTA4VDExOjU2OjA2LjQxMVoiLCJib2R5U2hhMjU2IjoiZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZiIsInN0YXR1cyI6MjAwfSwiaXNzdWVkQXQiOiIyMDI2LTEyLTA4VDExOjU2OjA2LjQxMloiLCJpc3N1ZXIiOiJodHRwczovL2FwZXhmYXVjZXQueHl6IiwicGF5bWVudCI6eyJhbW91bnQiOiIxMDAwMDAiLCJhc3NldCI6IjB4ODMzNTg5ZkNENmVEYjZFMDhmNGM3QzMyRDRmNzFiNTRiZEEwMjkxMyIsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MyIsInBheVRvIjoiMHhkMzM0QUI1MTUxQzYyNGNBZEE2NTQ4NTRFMjg3OTkwM0RjNDIxN2VEIiwicGF5ZXIiOiIweDE3MWQ4MDIxYjk4YzUzRENiQjNjOUMzMENCYkJlYjFiMDE4NTBmQ0EiLCJ0eCI6IjB4M2VlZDhhN2ExNWMyYjk3ZmE0MDQ0MTA2M2NkOGJjNWVlYmRhYWRkNGUwZmVkMDI4Y2RkOGYzMjU2ODRjODA3OSJ9LCJzZWxsZXIiOnsibmFtZSI6IkFQRVgiLCJwYXlUbyI6IjB4ZDMzNEFCNTE1MUM2MjRjQWRBNjU0ODU0RTI4Nzk5MDNEYzQyMTdlRCJ9LCJ2IjoiYXBleC1yZWNlaXB0LzEifQ.0TS8UUnYcF6P2jsjALsIFKfoaL-SEUuZsxB5O2pM4DN4KAbfPw-BoNApeO0UnnjDqBe4QNN-p3RS4DvihlMlDg'; $('go').click(); };
+$('go').onclick = async function () {
+  var r = $('receipt').value.trim(); if (!r) return;
+  $('go').disabled = true; $('out').innerHTML = '<small>verifying…</small>';
+  try {
+    var q = '/api/x402/receipt-verify?receipt=' + encodeURIComponent(r) + ($('claim').value.trim() ? '&claim=' + encodeURIComponent($('claim').value.trim()) : '');
+    var j = await (await fetch(q)).json();
+    if (j.error) throw new Error(j.error);
+    var h = '';
+    h += row('signature', j.signature.verdict, j.signature.verdict === 'valid' ? 'ok' : 'bad', j.signature.reason || (j.signature.kid + ' @ ' + j.signature.jku));
+    h += row('payment', j.payment.verdict, j.payment.verdict === 'confirmed' ? 'ok' : j.payment.verdict === 'unchecked' ? 'warn' : 'bad', j.payment.tx + (j.payment.reason ? ' - ' + j.payment.reason : ''));
+    h += row('refund', j.refund.verdict, j.refund.verdict === 'on-chain' ? 'ok' : j.refund.verdict === 'none' ? '' : 'warn', j.refund.tx || j.refund.reason || '');
+    h += row('delivery', j.delivery.verdict, j.delivery.verdict === 'seller-attested' ? 'warn' : '', j.delivery.note || '');
+    if (j.claim) h += row('buyer claim', j.claim.signature, j.claim.signature === 'valid' ? 'warn' : 'bad', (j.claim.statement || '') + ' ' + (j.claim.note || ''));
+    if (j.receipt && j.receipt.issuer) h += row('issuer', j.receipt.issuer, '', j.receipt.call ? j.receipt.call.method + ' ' + j.receipt.call.resource : '');
+    $('out').innerHTML = h;
+  } catch (e) { $('out').innerHTML = row('error', String(e.message).slice(0, 200), 'bad'); }
+  $('go').disabled = false;
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+ "name": "fondula-savant-entry",
+ "version": "1.0.0",
+ "private": true,
+ "description": "A post-quantum agent chain (Rust) and a neutral x402 receipt verifier (JS) - built with SubQ Savant",
+ "scripts": {
+  "test": "node receipt/receipt-verifier.test.js"
+ },
+ "dependencies": {
+  "viem": "^2",
+  "@noble/post-quantum": "^0.8"
+ }
+}

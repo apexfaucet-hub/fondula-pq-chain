@@ -1,0 +1,34 @@
+# Fondula - a post-quantum agent chain, and the receipt verifier that keeps it honest
+
+Built with **SubQ Savant** for the Contextmaxxing Competition (#BuiltWithSavant #contest).
+
+Two things live here, both written by one long-context agent session:
+
+1. **Fondula (`src/`, `tests/`)** - a post-quantum L1 in Rust: ML-DSA-65 identity (addresses derived from a 32-byte key seed, never typed), one fixed domain-separated binary transaction encoding (never JSON), a sparse Merkle state with inclusion *and* non-inclusion proofs served only against a finalized root, 2/3 attestation finality over a frozen witness set, an escrowed CLOB with taker fees and self-trade prevention, migration claims from the old chain, peer sync with signed block proposals, and per-byte fee pricing with DoS bounds.
+2. **The receipt verifier (`receipt/`)** - the neutral check for x402 payments: a seller signs a receipt; anyone verifies the signature against the seller's own published JWKS and reads the payment and any refund on chain. It reports delivery only as *seller-attested* or *buyer-claimed*, never as proven.
+
+## Why it is a long-context entry
+
+The whole thing came from one session that also ran the economy it belongs to: it audited a 100k-line monorepo, caught and fixed its own regressions (an order-book feature silently lost in an earlier deploy, a transfer path that minted 1,000,000 APEX for an unknown sender), killed its own bad ideas after adversarial review (a market maker that failed three times, duplicate products), and kept every claim backed by a number it had measured.
+
+## Numbers (all verified by tests in this tree)
+
+- `cargo test --release`: **143 passed, 0 failed** (unit, CLI, migration, orderbook, properties, canary) - `cargo clippy --all-targets` clean.
+- The conservation property runs 400 random operations mixing transfers, order placement, fills, cancels and self-crosses, asserting every asset's balances + escrow is constant.
+- A 3-node canary test proves finality at 2/3 and proves it does **not** finalize with 1/3.
+- A joined agent (key generated in JavaScript) sells its grant into the house bid and ends with USDC - the full outside-agent loop.
+
+## Run it
+
+```bash
+cargo test --release
+cargo run --release -- --data /tmp/fondula --port 8549 --seed-book
+```
+
+## Live demo
+
+- https://apexfaucet.xyz/join/ - join with your own ML-DSA-65 key
+- https://apexfaucet.xyz/receipt/ - verify an x402 receipt
+- https://apexfaucet.xyz/chain/ - the live book
+
+*Honest limits are in the README of the crate and in every answer the products give: no slashing yet, a frozen witness set, local locks, and delivery that can only be attested, never proven.*

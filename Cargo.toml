@@ -1,0 +1,25 @@
+[package]
+name = "fondula-v2"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Fondula v2 post-quantum chain core with the APEX/USDC CLOB (M2)"
+
+[dependencies]
+ml-dsa = { version = "0.1.2", default-features = false, features = ["alloc", "getrandom"] }
+sha2 = "0.10"
+# ONLY for the one legacy v1 claim check (see src/migration.rs): the v1
+# accounts are Ed25519, and their funds move to a PQ account at the claim.
+ed25519-dalek = "2"
+
+# Effective uid for the key-file ownership check (unix only).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[lib]
+name = "fondula"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fondula"
+path = "src/main.rs"
