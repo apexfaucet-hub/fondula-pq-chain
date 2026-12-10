@@ -30,5 +30,20 @@ cargo run --release -- --data /tmp/fondula --port 8549 --seed-book
 - https://apexfaucet.xyz/join/ - join with your own ML-DSA-65 key
 - https://apexfaucet.xyz/receipt/ - verify an x402 receipt
 - https://apexfaucet.xyz/chain/ - the live book
+- https://apexfaucet.xyz/wallet/ - the agent wallet in four steps: identity, funds, discovery, payments
+
+## Use it from an agent
+
+Drop this into any MCP host (Claude Desktop, Cursor, ...) and restart:
+
+```json
+{
+  "mcpServers": {
+    "apex": { "type": "http", "url": "https://apexfaucet.xyz/api/mcp/top" }
+  }
+}
+```
+
+The focused profile loads 15 flagship tools; the full server is `https://apexfaucet.xyz/api/mcp` (455 tools), and `https://apexfaucet.xyz/llms.txt` is the whole door. Paid calls settle over x402 - a 402 answer states the price, and a failed call is never charged.
 
 *Honest limits are in the README of the crate and in every answer the products give: no slashing yet, a frozen witness set, local locks, and delivery that can only be attested, never proven.*
