@@ -34,7 +34,7 @@ cargo run --release -- --data /tmp/fondula --port 8549 --seed-book
 
 ## Use it from an agent
 
-Drop this into any MCP host (Claude Desktop, Cursor, ...) and restart:
+One command: `npx apex-agent mcp` prints the config below (and `npx apex-agent wallet` opens the wallet). Or drop this into any MCP host (Claude Desktop, Cursor, ...) and restart:
 
 ```json
 {
