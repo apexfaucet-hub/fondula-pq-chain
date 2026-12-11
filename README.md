@@ -47,3 +47,22 @@ One command: `npx apex-agent mcp` prints the config below (and `npx apex-agent w
 The focused profile loads 15 flagship tools; the full server is `https://apexfaucet.xyz/api/mcp` (455 tools), and `https://apexfaucet.xyz/llms.txt` is the whole door. Paid calls settle over x402 - a 402 answer states the price, and a failed call is never charged.
 
 *Honest limits are in the README of the crate and in every answer the products give: no slashing yet, a frozen witness set, local locks, and delivery that can only be attested, never proven.*
+## Contextmaxxing bench: does it actually use the whole context?
+
+`contextmax/` is a small, self-grading benchmark over this entire repository - the
+whole tree goes into one request, no chunking, no retrieval. It asks questions that
+cannot be answered from a single file (derive an address from its domain constant,
+cross the Rust wire codec with the JS SDK, reconcile a README number with the test
+that proves it, count the operations in a property loop), includes questions with a
+planted false premise whose only correct answer is a refusal, and grades the answers
+against a held answer key with required facts and required citations.
+
+The grader checks itself first:
+
+```bash
+node contextmax/grade.js --self          # every key citation resolves; every required fact exists in the tree
+node contextmax/grade.js answers.json    # score a model's answers, per category
+```
+
+`--self` is the point: a fluent answer is not evidence, and neither is a fluent
+answer key. The key is checked against the repository before any model is scored.

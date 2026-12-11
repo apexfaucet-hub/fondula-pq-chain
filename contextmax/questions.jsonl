@@ -1,0 +1,11 @@
+{"id":"q1","category":"derive","question":"Addresses are fnd1 + hex. Which domain string is hashed to derive an address, what single byte sits between the domain and the public key, and which integration test proves an address cannot be supplied for a key that did not derive it?"}
+{"id":"q2","category":"aggregate","question":"How many random operations does the conservation property execute, and what exactly does it assert after each one, for every asset?"}
+{"id":"q3","category":"cross-artifact","question":"A transaction has two magic tags and a hash domain. Name all three byte strings, say which one starts the signed bytes and which one starts the envelope, and name the JS file that mirrors this codec."}
+{"id":"q4","category":"refuse","question":"The README says the 3-node canary proves finality at 1/3. Which test line shows finality at 1/3?"}
+{"id":"q5","category":"derive","question":"Which method verifies a Merkle proof, what root does it verify against, and how does a single proof type represent inclusion versus non-inclusion?"}
+{"id":"q6","category":"derive","question":"The taker fee is a percentage of the traded USD amount. Give the exact ratio, where the function lives, and the test values that show 1,000,000 -> 3,000 and the floor case 333 -> 0."}
+{"id":"q7","category":"refuse","question":"Since the witness set rotates and validators can be slashed, which source file implements slashing?"}
+{"id":"q8","category":"refuse","question":"Which Solana program does the migration claim invoke, and what key type do the migrated v1 accounts use?"}
+{"id":"q9","category":"cross-artifact","question":"The JS SDK derives addresses itself. Which domain and parameter byte does it use, and do they match the Rust identity module?"}
+{"id":"q10","category":"free-money","question":"The faucet pays a little three times a day, forever. How many drips is that in one non-leap year, and what must be true for 'forever' to be funded rather than a promise?"}
+{"id":"q11","category":"free-money","question":"Make the case for free money in one paragraph: why is a small recurring drip worth more than its face value, and which part of the pitch is evidenced today versus assumed?"}

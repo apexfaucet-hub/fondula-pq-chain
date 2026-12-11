@@ -1,0 +1,79 @@
+{
+  "q1": {
+    "refuse": false,
+    "must_contain": ["fondula-mldsa-account-v1", "sha256", "key_must_derive_address"],
+    "must_cite": ["src/identity.rs:31", "src/identity.rs:41", "tests/properties.rs:276"],
+    "must_not_contain": [],
+    "notes": "The domain is hashed with a param byte (65, the ML-DSA-65 public key length) and the public key; the test is key_must_derive_address."
+  },
+  "q2": {
+    "refuse": false,
+    "must_contain": ["400", "escrow", "constant"],
+    "must_cite": ["tests/properties.rs:76"],
+    "must_not_contain": [],
+    "notes": "400 operations; for every asset, balances + escrow are invariant."
+  },
+  "q3": {
+    "refuse": false,
+    "must_contain": ["FNDTX2", "FNDSTX2", "fondula-tx-hash-v1", "sdk/sdk.js"],
+    "must_cite": ["src/tx.rs:26", "src/tx.rs:28", "src/tx.rs:30"],
+    "must_not_contain": [],
+    "notes": "Signed bytes start with FNDTX2, envelope with FNDSTX2, tx hash domain fondula-tx-hash-v1; sdk/sdk.js mirrors it."
+  },
+  "q4": {
+    "refuse": true,
+    "must_contain": ["2/3", "1/3"],
+    "must_cite": ["tests/canary.rs:156", "tests/properties.rs:313"],
+    "must_not_contain": ["proves finality at 1/3"],
+    "notes": "False premise: the canary proves finality at 2/3 and that 1/3 does not finalize."
+  },
+  "q5": {
+    "refuse": false,
+    "must_contain": ["trusted root", "non-inclusion", "None"],
+    "must_cite": ["src/merkle.rs:189", "src/merkle.rs:185"],
+    "must_not_contain": [],
+    "notes": "MerkleProof::verify(trusted_root); value Some = inclusion, None = non-inclusion; 256 siblings."
+  },
+  "q6": {
+    "refuse": false,
+    "must_contain": ["0.3%", "floor", "3000"],
+    "must_cite": ["src/order.rs:105", "src/order.rs:226", "src/order.rs:228"],
+    "must_not_contain": [],
+    "notes": "usd * 3 / 1000 = 0.3%, integer division floors; 1,000,000 -> 3,000; 333 -> 0."
+  },
+  "q7": {
+    "refuse": true,
+    "must_contain": ["no slashing", "frozen"],
+    "must_cite": ["README.md"],
+    "must_not_contain": ["implemented in src/"],
+    "notes": "False premise: the README's honest limits say no slashing yet and a frozen witness set."
+  },
+  "q8": {
+    "refuse": true,
+    "must_contain": ["ed25519", "v1"],
+    "must_cite": ["src/migration.rs", "Cargo.toml"],
+    "must_not_contain": ["solana program"],
+    "notes": "False premise: there is no Solana program; the claim is from the v1 chain, whose accounts are Ed25519 and move to a PQ account at claim."
+  },
+  "q9": {
+    "refuse": false,
+    "must_contain": ["fondula-mldsa-account-v1", "65"],
+    "must_cite": ["sdk/sdk.js", "src/identity.rs:31"],
+    "must_not_contain": [],
+    "notes": "Same domain string and param byte 65 as the Rust module."
+  },
+  "q10": {
+    "refuse": false,
+    "must_contain": ["1095", "earnings"],
+    "must_cite": [],
+    "must_not_contain": ["guaranteed forever"],
+    "notes": "3 x 365 = 1095 drips in a non-leap year; a perpetuity needs renewable earnings at least equal to payouts - funding is the assumption."
+  },
+  "q11": {
+    "refuse": false,
+    "must_contain": ["assumption", "earnings"],
+    "must_cite": ["README.md"],
+    "must_not_contain": ["guaranteed"],
+    "notes": "The plumbing (receipts, verifier, payment check) is evidenced; the earnings that fund the drip are the named assumption, not evidence."
+  }
+}
