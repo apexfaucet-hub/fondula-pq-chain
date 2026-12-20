@@ -44,7 +44,7 @@ One command: `npx apex-agent mcp` prints the config below (and `npx apex-agent w
 }
 ```
 
-The focused profile loads 15 flagship tools; the full server is `https://apexfaucet.xyz/api/mcp` (455 tools), and `https://apexfaucet.xyz/llms.txt` is the whole door. Paid calls settle over x402 - a 402 answer states the price, and a failed call is never charged.
+The focused profile loads 15 flagship tools; the full server is `https://apexfaucet.xyz/api/mcp` (484 tools), and `https://apexfaucet.xyz/llms.txt` is the whole door. Paid calls settle over x402 - a 402 answer states the price, and a failed call is never charged.
 
 *Honest limits are in the README of the crate and in every answer the products give: no slashing yet, a frozen witness set, local locks, and delivery that can only be attested, never proven.*
 ## Contextmaxxing bench: does it actually use the whole context?
@@ -66,3 +66,8 @@ node contextmax/grade.js answers.json    # score a model's answers, per category
 
 `--self` is the point: a fluent answer is not evidence, and neither is a fluent
 answer key. The key is checked against the repository before any model is scored.
+
+
+## Related Open-Source Tools
+- **[apex-gas-rescue](https://github.com/apexfaucet-hub/apex-gas-rescue)** — zero-dependency stranded-wallet CLI & Agent Skill (EVM / Solana / X1), `$0.05` `send-gas`, `$0.15` 8-chain Gas Drop, and **54+-chain Teleport (`2.5% + $0.02`)**.
+- **[apex-x402](https://github.com/apexfaucet-hub/apex-x402)** — x402 SDK, CLI, and OpenAI-compatible proxy (`$0.25` APEX Burn-Pass `-20%` at `apexfaucet.xyz/pass/#apexBox`, `$1` Card Pass, `$9/$29` B2B Domain Kits).
